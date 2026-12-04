@@ -53,6 +53,7 @@ function chart(host, series, opt) {
     y0 = Math.min(y0, a, b); y1 = Math.max(y1, a, b);
   });
   if (!isFinite(t0)) { el('text', { x: W / 2, y: H / 2, fill: css('--dim'), 'text-anchor': 'middle' }, svg).textContent = 'no data yet'; return; }
+  if (opt.minSpan && t1 - t0 < opt.minSpan) t0 = t1 - opt.minSpan;  // young history: a sensible window, not one dot stretched
   y0 = Math.max(0, Math.floor(y0 * 0.9)); y1 = Math.ceil(y1 * 1.08 + 0.5);
   const X = (t) => m.l + (t - t0) / (t1 - t0 || 1) * (W - m.l - m.r);
   const Y = (v) => H - m.b - (v - y0) / (y1 - y0 || 1) * (H - m.t - m.b);
@@ -61,10 +62,14 @@ function chart(host, series, opt) {
     el('text', { x: m.l - 6, y: Y(v) + 4, fill: css('--dim'), 'font-size': 11, 'text-anchor': 'end' }, svg).textContent = v;
   }
   const nx = Math.max(2, Math.floor((W - m.l - m.r) / 90));
+  let lastLabel = '';
+  const xfmt = opt.xfmtShort && t1 - t0 < 2 * 86400 ? opt.xfmtShort : opt.xfmt;
   for (let i = 0; i <= nx; i++) {
-    const t = t0 + (t1 - t0) * i / nx;
+    const t = t0 + (t1 - t0) * i / nx, label = xfmt(t);
+    if (label === lastLabel) continue;
+    lastLabel = label;
     el('text', { x: X(t), y: H - 6, fill: css('--dim'), 'font-size': 11, 'text-anchor': i === 0 ? 'start' : i === nx ? 'end' : 'middle' }, svg)
-      .textContent = opt.xfmt(t);
+      .textContent = label;
   }
   if (opt.ref != null && opt.ref > y0 && opt.ref < y1) {
     el('line', { x1: m.l, x2: W - m.r, y1: Y(opt.ref), y2: Y(opt.ref), stroke: css('--cyan'), 'stroke-dasharray': '4 4', opacity: .6 }, svg);
@@ -79,6 +84,9 @@ function chart(host, series, opt) {
       s.t.forEach((t, i) => {
         if (s.y[i] == null) { pen = false; return; }
         d += (pen ? 'L' : 'M') + X(t).toFixed(1) + ',' + Y(s.y[i]).toFixed(1); pen = true;
+        // a point with no neighbour draws no line: show it as a dot
+        if (s.y[i - 1] == null && s.y[i + 1] == null)
+          el('circle', { cx: X(t), cy: Y(s.y[i]), r: 2.5, fill: s.color }, svg);
       });
       el('path', { d, fill: 'none', stroke: s.color, 'stroke-width': s.width || 1.2, 'stroke-linejoin': 'round' }, svg);
     }
@@ -165,7 +173,7 @@ async function refresh() {
       chart($('c-day'), [
         { t, y: day.cpm, color: css('--green'), width: 1 },
         { t, y: avg, color: css('--orange'), width: 2 },
-      ], { label: 'counts per minute, last 24 hours', xfmt: fmt.time, ref: base,
+      ], { label: 'counts per minute, last 24 hours', xfmt: fmt.time, ref: base, minSpan: 3600,
            tip: (i) => `${fmt.time(t[i])}  ${day.cpm[i] ?? '–'} cpm  (10-min avg ${fmt.n(avg[i])})${f && day.cpm[i] != null ? '  ' + fmt.usvh(day.cpm[i] * f) + ' µSv/h' : ''}` });
     }
     if (month) {
@@ -173,7 +181,7 @@ async function refresh() {
       chart($('c-month'), [
         { t, y: month.mean, y2: month.max, kind: 'band', color: css('--amber') },
         { t, y: month.mean, color: css('--green'), width: 1.2 },
-      ], { label: 'last 30 days', xfmt: fmt.date, ref: base, tipSeries: 1,
+      ], { label: 'last 30 days', xfmt: fmt.date, xfmtShort: fmt.time, minSpan: 6 * 3600, ref: base, tipSeries: 1,
            tip: (i) => `${fmt.full(t[i])}  mean ${fmt.n(month.mean[i])}  max ${month.max[i] ?? '–'} cpm` });
     }
     if (year) {
@@ -181,11 +189,11 @@ async function refresh() {
       chart($('c-year'), [
         { t, y: year.min, y2: year.max, kind: 'band', color: css('--cyan') },
         { t, y: year.mean, color: css('--green'), width: 1.5 },
-      ], { label: 'daily since start', xfmt: fmt.date, ref: base, tipSeries: 1,
+      ], { label: 'daily since start', xfmt: fmt.date, minSpan: 7 * 86400, ref: base, tipSeries: 1,
            tip: (i) => `${fmt.date(t[i])}  mean ${fmt.n(year.mean[i])}  ${year.min[i] ?? '–'}…${year.max[i] ?? '–'} cpm` });
     }
 
-    const dev = [['model', L.device?.model], ['firmware', L.device?.fw], ['conversion', f ? `${fmt.n(f, 5)} µSv/h per cpm` : null],
+    const dev = [['model', L.device?.model], ['firmware', L.device?.fw], ['conversion', f ? `${+f.toPrecision(4)} µSv/h per cpm` : null],
       ['interval', meta?.interval_s ? meta.interval_s + ' s' : null], ['alert level', meta?.alert_cpm ? meta.alert_cpm + ' cpm' : null]];
     const units = { v: 'V', c: '°C', pct: '%', s: 's', cpm: 'cpm', cps: 'cps', usvh: 'µSv/h' };
     for (const [k, v] of Object.entries(L.extra || {})) {
