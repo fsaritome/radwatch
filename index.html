@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>radwatch</title>
+<meta name="description" content="Live background radiation from a hobby Geiger counter.">
+<link rel="stylesheet" href="style.css">
+<script src="config.js"></script>
+<script src="app.js" defer></script>
+</head>
+<body>
+<main>
+  <header>
+    <div class="prompt"><span class="user">guest@radwatch</span>:<span class="path">~</span>$ watch -n 60 geiger</div>
+    <h1>background radiation <span class="dim">· live</span></h1>
+    <div id="status" class="status">loading…</div>
+  </header>
+
+  <section class="readout">
+    <div class="big">
+      <div class="label">dose rate</div>
+      <div><span id="usvh" class="value">–</span> <span class="unit">µSv/h</span></div>
+      <div id="verdict" class="verdict"></div>
+    </div>
+    <div class="small">
+      <div><span class="label">counts/min</span> <span id="cpm" class="v">–</span></div>
+      <div><span class="label">counts/s</span> <span id="cps" class="v">–</span></div>
+      <div><span class="label">baseline</span> <span id="baseline" class="v">–</span></div>
+      <div><span class="label">updated</span> <span id="updated" class="v">–</span></div>
+    </div>
+  </section>
+
+  <section class="scale" aria-label="where the current value sits">
+    <svg id="scale" viewBox="0 0 600 54" preserveAspectRatio="none" role="img"></svg>
+    <div class="scale-legend"><span>0</span><span>natural background</span><span>elevated</span><span>0.5 µSv/h</span></div>
+  </section>
+
+  <section class="stats" id="stats"></section>
+
+  <section class="chart">
+    <h2><span class="hash">#</span> last 24 hours <span class="dim">counts per minute, 10-min average in orange</span></h2>
+    <div id="c-day" class="plot"></div>
+  </section>
+  <section class="chart">
+    <h2><span class="hash">#</span> last 30 days <span class="dim">15-min mean, band = highest minute</span></h2>
+    <div id="c-month" class="plot"></div>
+  </section>
+  <section class="chart">
+    <h2><span class="hash">#</span> since start <span class="dim">daily mean, band = min…max</span></h2>
+    <div id="c-year" class="plot"></div>
+  </section>
+
+  <section class="device">
+    <h2><span class="hash">#</span> device</h2>
+    <dl id="device"></dl>
+  </section>
+
+  <section class="about">
+    <h2><span class="hash">#</span> what am I looking at?</h2>
+    <p>A Geiger counter (GQ GMC-800) counts gamma and beta particles once a minute; a small computer
+      publishes the numbers here every few minutes. <b>CPM</b> is counts per minute, <b>µSv/h</b> the dose
+      rate the counter derives from it. Natural background everywhere is roughly 0.05–0.20 µSv/h,
+      from rocks, building materials and cosmic rays.</p>
+    <p>Short bumps after rain are normal: rain washes radon decay products out of the air. A real event
+      would show as a rise that lasts for hours, and the official networks would see it too.</p>
+    <p class="dim">Hobby measurement, not calibrated against a reference; expect ±15&nbsp;%. Official data:
+      <a href="https://remap.jrc.ec.europa.eu/Advanced.aspx">EURDEP</a> (Europe-wide),
+      <a href="https://odlinfo.bfs.de">BfS ODL-Info</a>.</p>
+  </section>
+  <footer class="dim">radwatch · data refreshes every minute · <span id="src"></span></footer>
+</main>
+<div id="tip" class="tip" hidden></div>
+</body>
+</html>
