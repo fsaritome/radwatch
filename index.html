@@ -22,13 +22,13 @@
 
   <section class="readout">
     <div class="big">
-      <div class="label">dose rate</div>
+      <div class="label">dose rate · 1-hour mean</div>
       <div><span id="usvh" class="value">–</span> <span class="unit">µSv/h</span></div>
       <div id="verdict" class="verdict"></div>
     </div>
     <div class="small">
-      <div><span class="label">counts/min</span> <span id="cpm" class="v">–</span></div>
-      <div><span class="label">counts/s</span> <span id="cps" class="v">–</span></div>
+      <div><span class="label">counts/min · 1 h</span> <span id="cpm" class="v">–</span></div>
+      <div><span class="label">last minute</span> <span id="last" class="v">–</span></div>
       <div><span class="label">baseline</span> <span id="baseline" class="v">–</span></div>
       <div><span class="label">updated</span> <span id="updated" class="v">–</span></div>
     </div>
@@ -37,6 +37,16 @@
   <section class="scale" aria-label="where the current value sits">
     <svg id="scale" viewBox="0 0 600 54" preserveAspectRatio="none" role="img"></svg>
     <div class="scale-legend"><span>0</span><span>natural background</span><span>elevated</span><span>0.5 µSv/h</span></div>
+  </section>
+
+  <section class="cmp">
+    <h2><span class="hash">#</span> compared with official stations <span class="dim">BfS, 1-hour means, µSv/h</span></h2>
+    <table id="cmp"><tr><td class="dim">loading…</td></tr></table>
+    <p class="dim note">Same quantity and averaging as the federal network (ambient dose rate, 1-hour mean).
+      BfS probes stand outdoors, 1&nbsp;m above grass; this counter is indoors in an attic, so differences of
+      ±20&nbsp;% are normal. What matters is whether both rise together.
+      Data: <a href="https://odlinfo.bfs.de">Bundesamt für Strahlenschutz (BfS), ODL-Info</a>,
+      <a href="https://www.govdata.de/dl-de/by-2-0">dl-de/by-2-0</a>.</p>
   </section>
 
   <section class="stats" id="stats"></section>

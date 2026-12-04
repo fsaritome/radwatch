@@ -115,6 +115,46 @@ function movAvg(a, w) {
   });
 }
 const valid = (a) => a.filter((v) => v != null);
+// mean CPM of the minute rows in [t0, t1); null with fewer than half the minutes
+function windowMean(day, t0, t1) {
+  if (!day) return null;
+  const v = [];
+  day.cpm.forEach((c, i) => { const t = day.start + i * day.step; if (c != null && t >= t0 && t < t1) v.push(c); });
+  return v.length >= (t1 - t0) / day.step / 2 ? v.reduce((a, b) => a + b, 0) / v.length : null;
+}
+
+// Nearest BfS stations, straight from the open-data service (CORS open); refetched every few minutes.
+let bfsCache = null, bfsAt = 0;
+async function bfs() {
+  const B = C.bfs;
+  if (!B) return null;
+  if (bfsCache && Date.now() - bfsAt < B.refreshMinutes * 60000) return bfsCache;
+  const q = encodeURIComponent(`"id" IN (${B.stations.map((s) => `'${s}'`).join(',')})`);
+  const r = await fetch(B.url + q);
+  if (!r.ok) throw new Error('BfS ' + r.status);
+  const [la0, lo0] = B.ref.map((x) => x * Math.PI / 180);
+  bfsCache = (await r.json()).features.map((f) => {
+    const [lo, la] = f.geometry.coordinates.map((x) => x * Math.PI / 180), p = f.properties;
+    const km = 6371 * Math.acos(Math.min(1, Math.sin(la) * Math.sin(la0) + Math.cos(la) * Math.cos(la0) * Math.cos(lo - lo0)));
+    return { name: p.name, km, usvh: p.value, t0: Date.parse(p.start_measure) / 1000, t1: Date.parse(p.end_measure) / 1000 };
+  }).sort((a, b) => a.km - b.km);
+  bfsAt = Date.now();
+  return bfsCache;
+}
+
+function compare(st, day, f, h1) {
+  const tb = $('cmp');
+  if (!st) { tb.innerHTML = '<tr><td class="dim">BfS data not reachable right now</td></tr>'; return; }
+  const ok = st.filter((s) => s.usvh != null);
+  const hour = ok.length ? ok[0] : null;
+  const same = hour && f ? windowMean(day, hour.t0, hour.t1) : null;
+  // same hour as BfS when we have it, else our last 60 minutes (BfS publishes about an hour late)
+  const mine = same ?? h1, when = same != null ? 'same hour' : 'last 60 min';
+  const rows = [`<tr class="me"><td>this counter · Wolnzach, attic</td><td class="num dim">${mine != null ? when : ''}</td><td class="num">${mine != null && f ? fmt.usvh(mine * f) : '–'}</td></tr>`];
+  for (const s of st) rows.push(`<tr><td>${s.name}</td><td class="num dim">${Math.round(s.km)} km</td><td class="num">${fmt.usvh(s.usvh)}</td></tr>`);
+  if (hour) rows.push(`<tr><td class="dim" colspan="3">hour ${fmt.time(hour.t0)}–${fmt.time(hour.t1)}${ok.length ? ' · BfS mean ' + fmt.usvh(mean(ok.map((s) => s.usvh))) : ''}</td></tr>`);
+  tb.innerHTML = rows.join('');
+}
 const mean = (a) => { const v = valid(a); return v.length ? v.reduce((x, y) => x + y, 0) / v.length : null; };
 
 function scale(usvh, baseUsvh) {
@@ -146,14 +186,18 @@ async function refresh() {
     const stale = Date.now() / 1000 - L.ts > C.staleMinutes * 60;
     const st = stale ? 'stale' : (L.status === 'alert' ? 'alert' : 'ok');
     $('status').innerHTML = `<span class="${st}">● ${st === 'ok' ? 'live' : st === 'stale' ? 'no new data for ' + fmt.ago(L.ts).replace(' ago', '') : 'ALERT'}</span>`;
-    $('usvh').textContent = fmt.usvh(L.usvh);
-    $('cpm').textContent = L.cpm ?? '–';
-    $('cps').textContent = L.cps == null ? '–' : fmt.n(L.cps, 2);
+    // headline = 1-hour mean, like the BfS network; the last minute only as a detail
+    const now = L.ts + 60, h1 = windowMean(day, now - 3600, now);
+    const usvhH = h1 != null && f ? h1 * f : L.usvh;
+    $('usvh').textContent = fmt.usvh(usvhH);
+    $('cpm').textContent = h1 != null ? fmt.n(h1) : (L.cpm ?? '–');
+    $('last').textContent = `${fmt.usvh(L.usvh)} µSv/h · ${L.cpm ?? '–'} cpm`;
     $('updated').textContent = fmt.ago(L.ts);
     const base = meta && meta.baseline_cpm;
     $('baseline').textContent = base ? `${fmt.n(base, 1)} cpm` : 'learning…';
-    scale(L.usvh, base && f ? base * f : null);
-    verdict(L.usvh, base && f ? base * f : null);
+    scale(usvhH, base && f ? base * f : null);
+    verdict(usvhH, base && f ? base * f : null);
+    bfs().then((st) => compare(st, day, f, h1)).catch(() => compare(null));
 
     const stats = [];
     if (day) {

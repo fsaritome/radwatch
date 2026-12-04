@@ -29,6 +29,9 @@ Times are UTC epoch seconds, and gaps are `null`.
 | `year.json` | `{"step":86400,"start","mean":[...],"min":[...],"max":[...]}`: daily since the start |
 | `meta.json` | `{"baseline_cpm","baseline_days","alert_cpm","updated","interval_s"}` |
 
+The headline is the 1-hour mean (like the BfS network), computed by the page from `day.json`;
+the nearest BfS stations come straight from the BfS open-data service (`config.js` → `bfs`).
+
 Each key in `extra` is any further value the counter reports, in snake_case,
 with a unit suffix the page understands: `_v`, `_c`, `_pct`, `_s`, `_cpm`,
 `_cps`, `_usvh`. The page lists every key it finds under "device".

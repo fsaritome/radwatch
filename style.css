@@ -34,6 +34,11 @@ section { background: var(--panel); border: 1px solid var(--line); border-radius
 .device dl { display: grid; grid-template-columns: max-content 1fr; gap: 2px 18px; margin: 0; }
 .device dt { color: var(--dim); } .device dd { margin: 0; color: var(--cyan); overflow-wrap: anywhere; }
 .about p { margin: 0 0 8px; }
+.cmp table { width: 100%; border-collapse: collapse; }
+.cmp td { padding: 4px 6px; border-bottom: 1px dashed var(--line); }
+.cmp td.num { text-align: right; color: var(--cyan); white-space: nowrap; }
+.cmp tr.me td { color: var(--green); font-weight: 700; } .cmp tr.me td.num { color: var(--green); }
+.cmp .note { font-size: 12px; margin: 10px 0 0; }
 footer { margin-top: 16px; font-size: 12px; text-align: center; }
 .tip { position: fixed; pointer-events: none; background: #000; border: 1px solid var(--orange); color: var(--fg);
   font-size: 12px; padding: 4px 8px; border-radius: 4px; white-space: nowrap; z-index: 9; }
