@@ -16,7 +16,7 @@ Config by environment (systemd EnvironmentFile):
   RADWATCH_REMOTE   git@github.com:OWNER/REPO.git
   RADWATCH_KEY      deploy key           default /etc/radwatch/deploy_key
   RADWATCH_HOSTS    pinned known_hosts   default /etc/radwatch/known_hosts
-  RADWATCH_FACTOR   µSv/h per CPM        default 0.0065 (GQ default, estimate)
+  RADWATCH_FACTOR   µSv/h per CPM        default 0.006502 (the counter's own GETCFG calibration, 153.8 CPM per µSv/h)
   RADWATCH_PUSH_EVERY seconds            default 300
 
 Nothing about the place goes into the files: no names, hosts or addresses.
@@ -30,7 +30,7 @@ WORK = E('RADWATCH_WORK', '/run/radwatch/site')
 REMOTE = E('RADWATCH_REMOTE', '')
 KEY = E('RADWATCH_KEY', '/etc/radwatch/deploy_key')
 HOSTS = E('RADWATCH_HOSTS', '/etc/radwatch/known_hosts')
-FACTOR = float(E('RADWATCH_FACTOR', '0.0065'))
+FACTOR = float(E('RADWATCH_FACTOR', '0.006502'))
 PUSH_EVERY = int(E('RADWATCH_PUSH_EVERY', '300'))
 SAMPLE_EVERY = 60
 STALE_S = 15 * 60

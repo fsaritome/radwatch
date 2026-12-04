@@ -6,7 +6,7 @@ random.seed(4)
 out = os.path.join(os.path.dirname(__file__), '..', 'demo')
 os.makedirs(out, exist_ok=True)
 now = int(time.time()) // 60 * 60
-F = 0.0065  # demo factor µSv/h per CPM
+F = 0.006502  # the GMC-800's calibration (GETCFG)
 BASE = 14.0
 
 
@@ -54,7 +54,7 @@ dump('year.json', {'step': 86400, 'start': ys, 'mean': ym, 'min': yn, 'max': yx}
 cpm = day[-1]
 dump('latest.json', {'ts': now, 'cpm': cpm, 'cps': round(cpm / 60, 2), 'usvh': round(cpm * F, 4), 'factor': F,
                      'device': {'model': 'GMC-800', 'fw': 'Re1.09'},
-                     'extra': {'battery_v': 4.08, 'temp_c': 19.5, 'cpm_max_24h': max(v for v in day if v is not None)},
+                     'extra': {'now_cps': round(cpm / 60), 'cpm_max_24h': max(v for v in day if v is not None), 'cpm_min_24h': min(v for v in day if v is not None)},
                      'status': 'ok'})
 dump('meta.json', {'baseline_cpm': BASE, 'baseline_days': 7, 'alert_cpm': 40, 'updated': now, 'interval_s': 60})
 print('demo data written to', os.path.abspath(out))
