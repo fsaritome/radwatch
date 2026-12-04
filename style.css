@@ -15,6 +15,7 @@ h1 { font-size: 22px; margin: 6px 0 4px; color: var(--green); letter-spacing: .5
 h2 { font-size: 15px; margin: 0 0 8px; color: var(--fg); }
 h2 .hash { color: var(--green); }
 section { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 14px; margin-top: 14px; }
+.source { font-size: 13px; color: var(--dim); }
 .status { font-size: 13px; }
 .status .ok { color: var(--green); } .status .stale { color: var(--amber); } .status .alert { color: var(--red); }
 .readout { display: grid; grid-template-columns: 1.3fr 1fr; gap: 14px; align-items: center; }

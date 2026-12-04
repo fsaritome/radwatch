@@ -1,6 +1,7 @@
 # radwatch
 
-Live background radiation from a hobby Geiger counter (GQ GMC-800), as a
+Live background radiation from a GQ GMC-800 Geiger counter run by Ferit Sari
+Tomé ([powdersplash.com](https://powdersplash.com)), as a
 static page on GitHub Pages. No server, no inbound port: a small computer
 next to the counter pushes the numbers to this repo's `data` branch, and the
 page reads them from there.
@@ -31,8 +32,16 @@ Each key in `extra` is any further value the counter reports, in snake_case,
 with a unit suffix the page understands: `_v`, `_c`, `_pct`, `_s`, `_cpm`,
 `_cps`, `_usvh`. The page lists every key it finds under "device".
 
+## Publisher
+
+`tools/publish.py` runs next to the counter's reader: it samples the reader's
+`/json` every minute into a SQLite history and force-pushes the five files to
+`data` every 5 minutes with a write deploy key (see the script's docstring).
+`tools/radwatch-publisher.service` is its systemd unit.
+
 ## Rules for anything pushed here
 
-This repo is public. No location, no hostnames, no network addresses, no
-names. The commit author is `fsaritome <fsaritome@users.noreply.github.com>`.
+This repo is public. The page names its operator on purpose (Ferit Sari Tomé,
+powdersplash.com) so visitors know where the
+measurement comes from. Still no location, no hostnames, no network addresses. The commit author is `fsaritome <fsaritome@users.noreply.github.com>`.
 The data commits are by `geiger-bot` with the same noreply address.

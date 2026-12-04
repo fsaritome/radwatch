@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>radwatch</title>
-<meta name="description" content="Live background radiation from a hobby Geiger counter.">
+<meta name="description" content="Live background radiation, measured by Ferit Sari Tomé (powdersplash.com) with a GQ GMC-800 Geiger counter.">
+<meta name="author" content="Ferit Sari Tomé">
 <link rel="stylesheet" href="style.css">
 <script src="config.js"></script>
 <script src="app.js" defer></script>
@@ -14,6 +15,8 @@
   <header>
     <div class="prompt"><span class="user">guest@radwatch</span>:<span class="path">~</span>$ watch -n 60 geiger</div>
     <h1>background radiation <span class="dim">· live</span></h1>
+    <div class="source">measured by <a href="https://powdersplash.com">Ferit Sari Tomé · powdersplash.com</a>
+      with a GQ GMC-800 Geiger–Müller counter</div>
     <div id="status" class="status">loading…</div>
   </header>
 
@@ -58,9 +61,12 @@
 
   <section class="about">
     <h2><span class="hash">#</span> what am I looking at?</h2>
-    <p>A Geiger counter (GQ GMC-800) counts gamma and beta particles once a minute; a small computer
-      publishes the numbers here every few minutes. <b>CPM</b> is counts per minute, <b>µSv/h</b> the dose
-      rate the counter derives from it. Natural background everywhere is roughly 0.05–0.20 µSv/h,
+    <p>These numbers come from one GQ GMC-800 Geiger–Müller counter run by
+      <a href="https://powdersplash.com">Ferit Sari Tomé (powdersplash.com)</a>, shared to help people see
+      for themselves what the background radiation is doing. The counter counts gamma and beta particles; a
+      small computer next to it reads it once a minute and publishes the numbers here every few minutes.
+      <b>CPM</b> is counts per minute, <b>µSv/h</b> the dose rate computed from it with the manufacturer's
+      conversion factor (shown under "device"). Natural background everywhere is roughly 0.05–0.20 µSv/h,
       from rocks, building materials and cosmic rays.</p>
     <p>Short bumps after rain are normal: rain washes radon decay products out of the air. A real event
       would show as a rise that lasts for hours, and the official networks would see it too.</p>
@@ -68,7 +74,7 @@
       <a href="https://remap.jrc.ec.europa.eu/Advanced.aspx">EURDEP</a> (Europe-wide),
       <a href="https://odlinfo.bfs.de">BfS ODL-Info</a>.</p>
   </section>
-  <footer class="dim">radwatch · data refreshes every minute · <span id="src"></span></footer>
+  <footer class="dim">radwatch · <a href="https://powdersplash.com">Ferit Sari Tomé · powdersplash.com</a> · GQ GMC-800 · data refreshes every minute · <span id="src"></span></footer>
 </main>
 <div id="tip" class="tip" hidden></div>
 </body>
