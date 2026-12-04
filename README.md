@@ -1,6 +1,7 @@
 # radwatch
 
-Live background radiation from a GQ GMC-800 Geiger counter run by Ferit Sari
+Live background radiation in Wolnzach (Bavaria, Germany) from a GQ GMC-800
+Geiger counter run by Ferit Sari
 Tomé ([powdersplash.com](https://powdersplash.com)), as a
 static page on GitHub Pages. No server, no inbound port: a small computer
 next to the counter pushes the numbers to this repo's `data` branch, and the
@@ -43,5 +44,6 @@ with a unit suffix the page understands: `_v`, `_c`, `_pct`, `_s`, `_cpm`,
 
 This repo is public. The page names its operator on purpose (Ferit Sari Tomé,
 powdersplash.com) so visitors know where the
-measurement comes from. Still no location, no hostnames, no network addresses. The commit author is `fsaritome <fsaritome@users.noreply.github.com>`.
+measurement comes from, and the town (Wolnzach), like an official station name.
+Nothing more precise: no street, no coordinates, no hostnames, no network addresses. The commit author is `fsaritome <fsaritome@users.noreply.github.com>`.
 The data commits are by `geiger-bot` with the same noreply address.
